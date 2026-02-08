@@ -1,0 +1,17 @@
+{
+  "name": "chinacota",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sitio oficial de Chinacota, Norte de Santander — Información turística y municipal",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "devDependencies": {
+    "astro": "^4.16.0",
+    "sharp": "^0.34.5",
+    "typescript": "^5.6.0"
+  }
+}

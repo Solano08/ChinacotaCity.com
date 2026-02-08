@@ -1,0 +1,103 @@
+---
+/**
+ * Barra de navegación — enlaces de secciones (escudo y clima en vista Inicio)
+ */
+const links = [
+  { href: '#inicio', label: 'Inicio' },
+  { href: '#turismo', label: 'Turismo' },
+  { href: '#historia', label: 'Historia' },
+  { href: '#cultura', label: 'Cultura' },
+  { href: '#gastronomia', label: 'Gastronomía' },
+  { href: '#contacto', label: 'Contacto' },
+];
+---
+
+<header class="nav-bar" id="nav-bar" role="banner">
+  <div class="nav-bar-block">
+    <a href="#inicio" class="nav-logo" aria-label="Chinacota — Ir al inicio">
+      <img
+        src="/images/escudo-chinacota.png"
+        alt="Escudo de Chinacota"
+        class="nav-logo-img"
+        width="62"
+        height="46"
+        fetchpriority="high"
+      />
+    </a>
+    <nav class="nav-links" id="nav-links" aria-label="Navegación principal">
+      {links.map(({ href, label }) => (
+        <a href={href} class="nav-link">{label}</a>
+      ))}
+    </nav>
+    <div class="nav-period-icon" id="nav-period-icon" aria-hidden="true" title="Hora del día"></div>
+  </div>
+</header>
+
+<script>
+  import { getPeriodDayIcon } from '../data/periodIcons';
+
+  const navBar = document.getElementById('nav-bar');
+  const periodIconEl = document.getElementById('nav-period-icon');
+
+  if (periodIconEl) {
+    const hour = new Date().getHours();
+    const period = hour >= 18 || hour < 6 ? 'night' : hour < 12 ? 'morning' : hour < 15 ? 'day' : 'evening';
+    periodIconEl.className = 'nav-period-icon period-' + period;
+    periodIconEl.innerHTML = `<img src="${getPeriodDayIcon(period)}" alt="" aria-hidden="true" class="nav-period-icon-img" />`;
+  }
+
+  const navAnchors = document.querySelectorAll('.nav-link[href^="#"]');
+  const sections = document.querySelectorAll('section[id]');
+
+  function updateNavOnScroll() {
+    if (!navBar) return;
+    navBar.classList.toggle('scrolled', window.scrollY > 50);
+  }
+
+  function updateActiveSection() {
+    const navHeight = 60;
+    const viewportMiddle = window.scrollY + window.innerHeight / 2 - navHeight;
+    let currentId = '';
+    sections.forEach((section) => {
+      const top = section.offsetTop;
+      const height = section.offsetHeight;
+      if (viewportMiddle >= top && viewportMiddle < top + height) currentId = section.id;
+    });
+    navBar?.classList.toggle('in-timeline-view', currentId === 'historia');
+    navAnchors.forEach((anchor) => {
+      const href = anchor.getAttribute('href') ?? '';
+      if (href === '#' + currentId) {
+        anchor.classList.add('active');
+        anchor.setAttribute('aria-current', 'true');
+      } else {
+        anchor.classList.remove('active');
+        anchor.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  function onScroll() {
+    updateNavOnScroll();
+    updateActiveSection();
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  updateNavOnScroll();
+  updateActiveSection();
+
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener('click', (e) => {
+      const href = anchor.getAttribute('href');
+      if (href === '#') return;
+      const target = document.querySelector(href);
+      if (target) {
+        e.preventDefault();
+        const isTurismo = href === '#turismo';
+        target.scrollIntoView({
+          behavior: 'smooth',
+          block: isTurismo ? 'start' : 'center',
+          inline: 'nearest',
+        });
+      }
+    });
+  });
+</script>

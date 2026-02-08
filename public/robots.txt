@@ -1,0 +1,7 @@
+# Chinacota - Sitio oficial
+# https://chinacota.com
+
+User-agent: *
+Allow: /
+
+Sitemap: https://chinacota.com/sitemap.xml

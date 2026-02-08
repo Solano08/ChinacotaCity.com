@@ -1,0 +1,118 @@
+---
+/**
+ * Sección Cultura — Vista con transición por scroll
+ * Arte → Eventos
+ */
+---
+
+<section class="turismo-section cultura-section" id="cultura" aria-label="Cultura Chinácota">
+  <div class="turismo-scroll-zone" data-scroll-zone-cultura>
+    <div class="turismo-sticky">
+      <!-- Slide 1: Arte -->
+      <div class="turismo-slide turismo-slide--1" data-slide="1">
+        <div class="turismo-slide-inner turismo-slide-inner--image-right">
+          <div class="turismo-content">
+            <h2 id="cultura-title" class="turismo-panel-title">Arte</h2>
+            <p class="turismo-panel-text">
+              El arte en Chinácota se manifiesta de diversas formas, siendo el arte urbano uno de los más representativos en la actualidad. Los murales pintados en fachadas y espacios públicos narran historias locales, expresan identidad y embellecen el entorno urbano.
+            </p>
+            <p class="turismo-panel-text">
+              Además, el municipio promueve actividades artísticas como la música, la pintura, la danza y el teatro, apoyando el talento local y fortaleciendo la cultura como eje de desarrollo social.
+            </p>
+          </div>
+          <div class="turismo-media">
+            <img src="/images/chinacota2.jpg" alt="Arte y murales Chinácota" class="turismo-img" width="600" height="400" loading="lazy" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: Eventos -->
+      <div class="turismo-slide turismo-slide--2" data-slide="2">
+        <div class="turismo-slide-inner turismo-slide-inner--image-left">
+          <div class="turismo-media">
+            <img src="/images/chinacota.jpg" alt="Eventos culturales Chinácota" class="turismo-img" width="600" height="400" loading="lazy" />
+          </div>
+          <div class="turismo-content">
+            <h2 class="turismo-panel-title">Eventos</h2>
+            <p class="turismo-panel-text">
+              Chinácota cuenta con una agenda cultural activa durante el año, que incluye: festividades tradicionales, eventos artísticos y musicales, actividades culturales comunitarias y celebraciones religiosas.
+            </p>
+            <p class="turismo-panel-text">
+              Estos eventos permiten preservar las tradiciones, dinamizar la economía local y promover el turismo cultural.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="turismo-panel turismo-panel--outro" data-panel="outro-cultura">
+    <div class="turismo-panel-inner turismo-panel-inner--center">
+      <div class="turismo-content turismo-content--single">
+        <h2 class="turismo-panel-title">Nuestra Cultura</h2>
+        <p class="turismo-panel-text">
+          Descubre los sabores y la gastronomía que definen a Chinácota.
+        </p>
+        <a href="#gastronomia" class="btn btn-outline turismo-next">Continuar a Gastronomía</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function initCulturaScrollTransition() {
+    const zone = document.querySelector('[data-scroll-zone-cultura]');
+    const slide1 = zone?.querySelector('.turismo-slide[data-slide="1"]');
+    const slide2 = zone?.querySelector('.turismo-slide[data-slide="2"]');
+    const sticky = zone?.querySelector('.turismo-sticky');
+    const panelOutro = document.querySelector('[data-panel="outro-cultura"]');
+    if (!zone || !slide1 || !slide2 || !sticky) return;
+
+    let lastActiveSlide = 0;
+    const slides = [slide1, slide2];
+
+    function updateSlides() {
+      const rect = zone.getBoundingClientRect();
+      const zoneHeight = zone.offsetHeight;
+      const viewportHeight = window.innerHeight;
+      const scrolled = -rect.top;
+      const maxScroll = Math.max(1, zoneHeight - viewportHeight);
+      const progress = Math.max(0, Math.min(1, scrolled / maxScroll));
+
+      const THRESHOLD = 0.5;
+      const activeSlide = progress < THRESHOLD ? 1 : 2;
+
+      slides.forEach((el, i) => {
+        const isActive = i + 1 === activeSlide;
+        el.style.setProperty('--slide-opacity', isActive ? '1' : '0');
+        el.style.setProperty('--slide-scale', isActive ? '1' : '0.94');
+        el.style.setProperty('--slide-blur', '0');
+        el.classList.toggle('is-active', isActive);
+        el.classList.toggle('in-front', isActive);
+      });
+
+      if (activeSlide !== lastActiveSlide) {
+        const inner = slides[activeSlide - 1].querySelector('.turismo-slide-inner');
+        if (inner) {
+          inner.classList.remove('pop-in');
+          inner.offsetHeight;
+          inner.classList.add('pop-in');
+          inner.addEventListener('animationend', () => inner.classList.remove('pop-in'), { once: true });
+        }
+        lastActiveSlide = activeSlide;
+      }
+    }
+
+    if (panelOutro) {
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => e.target.classList.toggle('is-visible', e.isIntersecting)),
+        { threshold: 0.25 }
+      );
+      io.observe(panelOutro);
+    }
+
+    window.addEventListener('scroll', updateSlides, { passive: true });
+    window.addEventListener('resize', updateSlides);
+    updateSlides();
+  })();
+</script>

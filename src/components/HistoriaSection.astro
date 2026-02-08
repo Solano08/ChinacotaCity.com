@@ -1,0 +1,159 @@
+---
+/**
+ * Sección Historia — Línea de tiempo
+ * Cada época ocupa la vista completa. Scroll para avanzar.
+ * Final: vista condensada con toda la historia sintetizada.
+ * B&W al inicio → color al llegar a la actualidad.
+ */
+const eventos = [
+  {
+    año: 'Época precolombina',
+    título: 'Orígenes indígenas',
+    descripción: 'El valle era habitado por indígenas bajo el liderazgo del Cacique Chinaquillo, junto con los Bocalemas y Chitareros. Una confederación dedicada a la agricultura: maíz, yuca, plátano.',
+    imagen: '/images/chinacota.jpg',
+    imageLeft: true,
+  },
+  {
+    año: '1533',
+    título: 'Fundación',
+    descripción: 'Chinácota fue fundada en territorio conquistado por Ambrosio Alfinger. El asentamiento indígena se transformó gradualmente en un pueblo, dando origen al nombre de raíces indígenas.',
+    imagen: '/images/chinacota2.jpg',
+    imageLeft: false,
+  },
+  {
+    año: 'Época colonial',
+    título: 'Desarrollo del pueblo',
+    descripción: 'A lo largo de los siglos, Chinácota consolidó su identidad a través de la arquitectura colonial, tradiciones y memoria colectiva. La Iglesia San Juan Bautista y el Cerro de la Vieja son testimonio de este legado.',
+    imagen: '/images/chinacota.jpg',
+    imageLeft: true,
+  },
+  {
+    año: '1902',
+    título: 'Tratado de Chinácota',
+    descripción: 'En la Casa de Dolores Jáuregui de Galvis se firmó el tratado que puso fin a la Guerra de los Mil Días. Chinácota se convirtió en símbolo de reconciliación y paz en la historia nacional.',
+    imagen: '/images/chinacota2.jpg',
+    imageLeft: false,
+  },
+  {
+    año: 'Actualidad',
+    título: 'Chinácota hoy',
+    descripción: 'El municipio combina turismo, agricultura y tradición. A 45 km de Cúcuta, con múltiples pisos térmicos y una oferta cultural que atrae visitantes de toda la región.',
+    imagen: '/images/chinacota2.jpg',
+    imageLeft: true,
+  },
+];
+---
+
+<section class="historia-timeline-section" id="historia" aria-label="Línea de tiempo de Chinácota">
+  <div class="historia-scroll-zone" data-scroll-zone-historia>
+    <div class="historia-sticky">
+      <div class="historia-wrapper" data-historia-wrapper>
+        <!-- Slides: cada época en vista completa -->
+        {eventos.map((evento, i) => (
+          <div
+            class={`historia-slide historia-slide--${i + 1} ${evento.imageLeft ? 'historia-slide--img-left' : 'historia-slide--img-right'}`}
+            data-slide={i + 1}
+          >
+            <div class="historia-slide-inner">
+              {evento.imageLeft ? (
+                <>
+                  <div class="historia-slide-media">
+                    <img src={evento.imagen} alt="" class="historia-slide-img" width="600" height="400" loading="lazy" />
+                  </div>
+                  <div class="historia-slide-content">
+                    <span class="historia-slide-year">{evento.año}</span>
+                    <h2 id={i === 0 ? 'historia-title' : undefined} class="historia-slide-title">{evento.título}</h2>
+                    <p class="historia-slide-desc">{evento.descripción}</p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div class="historia-slide-content">
+                    <span class="historia-slide-year">{evento.año}</span>
+                    <h2 class="historia-slide-title">{evento.título}</h2>
+                    <p class="historia-slide-desc">{evento.descripción}</p>
+                  </div>
+                  <div class="historia-slide-media">
+                    <img src={evento.imagen} alt="" class="historia-slide-img" width="600" height="400" loading="lazy" />
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        ))}
+
+        <!-- Slide final: línea de tiempo condensada -->
+        <div class="historia-slide historia-slide--resumen" data-slide="resumen">
+          <div class="historia-resumen-wrapper">
+            <h2 class="historia-resumen-title">Historia de Chinácota</h2>
+            <div class="historia-timeline-track" data-timeline-track>
+              <div class="historia-timeline-line" aria-hidden="true"></div>
+              {eventos.map((evento, i) => (
+                <article class="historia-event" data-event={i}>
+                  <div class="historia-event-marker"></div>
+                  <div class="historia-event-card">
+                    <span class="historia-event-year">{evento.año}</span>
+                    <h3 class="historia-event-title">{evento.título}</h3>
+                    <p class="historia-event-desc">{evento.descripción}</p>
+                    <div class="historia-event-img-wrap">
+                      <img src={evento.imagen} alt="" class="historia-event-img" width="280" height="180" loading="lazy" />
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function initHistoriaTimeline() {
+    const zone = document.querySelector('[data-scroll-zone-historia]');
+    const wrapper = document.querySelector('[data-historia-wrapper]');
+    const slides = document.querySelectorAll('.historia-slide');
+    const track = document.querySelector('[data-timeline-track]');
+    if (!zone || !wrapper || !slides.length) return;
+
+    const TOTAL_SLIDES = 6; // 5 épocas + 1 resumen
+    const STEP = 1 / TOTAL_SLIDES;
+
+    function updateHistoria() {
+      const rect = zone.getBoundingClientRect();
+      const zoneHeight = zone.offsetHeight;
+      const viewportHeight = window.innerHeight;
+      const scrolled = -rect.top;
+      const maxScroll = Math.max(1, zoneHeight - viewportHeight);
+      const progress = Math.max(0, Math.min(1, scrolled / maxScroll));
+
+      let activeIndex = Math.min(Math.floor(progress / STEP), TOTAL_SLIDES - 1);
+      if (progress >= 0.999) activeIndex = TOTAL_SLIDES - 1;
+
+      slides.forEach((el, i) => {
+        const isActive = i === activeIndex;
+        el.style.setProperty('--slide-opacity', isActive ? '1' : '0');
+        el.classList.toggle('is-active', isActive);
+      });
+
+      const colorAmount = progress;
+      const section = zone?.closest('.historia-timeline-section');
+      if (section) section.style.setProperty('--historia-color-amount', String(colorAmount));
+      if (wrapper) wrapper.style.setProperty('--historia-color-amount', String(colorAmount));
+
+      if (track && activeIndex === TOTAL_SLIDES - 1) {
+        const trackWidth = track.scrollWidth;
+        const viewportWidth = window.innerWidth;
+        const maxTranslate = Math.max(0, trackWidth - viewportWidth + 120);
+        const resumeProgress = (progress - (TOTAL_SLIDES - 1) * STEP) / STEP;
+        const translateX = -resumeProgress * maxTranslate;
+        track.style.transform = `translateX(${translateX}px)`;
+      }
+    }
+
+    window.addEventListener('scroll', updateHistoria, { passive: true });
+    window.addEventListener('resize', updateHistoria);
+    updateHistoria();
+  })();
+</script>

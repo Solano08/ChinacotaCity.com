@@ -1,0 +1,66 @@
+---
+/**
+ * Página principal — Chinacota
+ * Sitio informativo municipal
+ */
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import TurismoSection from '../components/TurismoSection.astro';
+import HistoriaSection from '../components/HistoriaSection.astro';
+import CulturaSection from '../components/CulturaSection.astro';
+import Section from '../components/Section.astro';
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Place',
+  name: 'Chinacota',
+  description: 'Municipio de Chinacota, Norte de Santander, Colombia. Turismo, cultura y gastronomía.',
+  address: {
+    '@type': 'PostalAddress',
+    addressRegion: 'Norte de Santander',
+    addressCountry: 'CO',
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: '7.6044',
+    longitude: '-72.6014',
+  },
+  url: Astro.url.origin + '/',
+});
+---
+
+<Layout
+  title="Chinacota | Municipio de Norte de Santander — Turismo, Gobierno y Cultura"
+  description="Sitio oficial de Chinacota, Norte de Santander. Conoce turismo, gobierno, cultura y gastronomía del municipio. A 40 minutos de Cúcuta."
+>
+  <Nav />
+  <main id="main-content" role="main">
+    <Hero />
+    <TurismoSection />
+    <HistoriaSection />
+    <CulturaSection />
+    <Section
+      id="gastronomia"
+      titleId="gastronomia-title"
+      title="Gastronomía"
+      text="La gastronomía de Chinácota es una expresión de la tradición y la identidad regional. Combina recetas típicas del norte del país con sabores locales, transmitidos de generación en generación. Platos tradicionales elaborados con ingredientes locales, repostería y dulces artesanales, cafeterías y restaurantes con cocina típica y contemporánea. La oferta gastronómica del municipio es variada y se ha convertido en un atractivo adicional para quienes visitan Chinácota, complementando la experiencia turística y cultural."
+      bgClass="section-bg-gastronomia"
+      nextHref="#contacto"
+      ariaLabel="Gastronomía de Chinácota"
+    />
+    <Section
+      id="contacto"
+      titleId="contacto-title"
+      title="Contacto"
+      text="Visítanos. A 40 minutos de Cúcuta, clima de 24°C y más de 15 mil habitantes te esperan."
+      bgClass="section-bg-contacto"
+      ctaHref="#inicio"
+      ctaLabel="Volver arriba"
+      ctaPrimary={true}
+      ariaLabel="Contacto Chinacota"
+    />
+  </main>
+
+  <script type="application/ld+json" set:html={jsonLd} />
+</Layout>

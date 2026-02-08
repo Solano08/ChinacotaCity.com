@@ -1,0 +1,48 @@
+---
+/**
+ * Sección reutilizable — Turismo, Gobierno, Cultura, etc.
+ */
+interface Props {
+  id: string;
+  titleId: string;
+  title: string;
+  text: string;
+  bgClass: string;
+  nextHref?: string;
+  nextLabel?: string;
+  ctaHref?: string;
+  ctaLabel?: string;
+  ctaPrimary?: boolean;
+  ariaLabel: string;
+}
+
+const {
+  id,
+  titleId,
+  title,
+  text,
+  bgClass,
+  nextHref,
+  nextLabel = 'Siguiente',
+  ctaHref,
+  ctaLabel,
+  ctaPrimary = false,
+  ariaLabel,
+} = Astro.props;
+---
+
+<section id={id} class="section" aria-labelledby={titleId}>
+  <div class={`section-background ${bgClass}`} role="img" aria-label={ariaLabel}></div>
+  <div class="section-overlay"></div>
+  <div class="section-content">
+    <h2 id={titleId} class="section-title">{title}</h2>
+    <p class="section-text">{text}</p>
+    {ctaHref && ctaLabel ? (
+      <a href={ctaHref} class={ctaPrimary ? 'btn btn-primary' : 'btn btn-outline'}>
+        {ctaLabel}
+      </a>
+    ) : nextHref ? (
+      <a href={nextHref} class="btn btn-outline">{nextLabel}</a>
+    ) : null}
+  </div>
+</section>

@@ -1,0 +1,69 @@
+---
+/**
+ * Sección Hero — Chinacota, Norte de Santander
+ */
+---
+
+<section id="inicio" class="section section-hero" aria-labelledby="hero-title">
+  <div class="hero-visual">
+    <div class="section-background" role="img" aria-label="Vista del pueblo de Chinacota"></div>
+  </div>
+  <div class="section-overlay"></div>
+  <div class="section-content">
+    <h1 id="hero-title" class="hero-title">
+      <span class="hero-title-main">Chinacota</span>
+      <span class="hero-title-sub">Norte de Santander</span>
+    </h1>
+    <p class="hero-subtitle">La casita Bonita de Norte de Santander</p>
+  </div>
+  <div class="scroll-indicator" aria-hidden="true">
+    <div class="scroll-arrow"></div>
+  </div>
+  <div class="hero-footer" id="hero-footer" aria-hidden="true">
+    <div class="hero-footer-weather" id="hero-weather" aria-live="polite">
+      <span class="hero-footer-weather-icon" id="hero-weather-icon" aria-hidden="true">—</span>
+      <span class="hero-footer-weather-temp" id="hero-weather-temp">—°</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { getWeatherIcon } from '../data/weatherIcons';
+
+  const weatherIconEl = document.getElementById('hero-weather-icon');
+  const weatherTempEl = document.getElementById('hero-weather-temp');
+
+  function getPeriodOfDay(hour, isDay) {
+    if (isDay === 0 || hour >= 20 || hour < 6) return 'night';
+    if (hour >= 6 && hour < 12) return 'morning';
+    if (hour >= 12 && hour < 18) return 'day';
+    return 'evening';
+  }
+
+  async function fetchWeather() {
+    if (!weatherIconEl || !weatherTempEl) return;
+    try {
+      const res = await fetch(
+        'https://api.open-meteo.com/v1/forecast?latitude=7.6044&longitude=-72.6014&current=temperature_2m,weather_code,is_day'
+      );
+      const data = await res.json();
+      const temp = Math.round(data?.current?.temperature_2m ?? 0);
+      const code = data?.current?.weather_code ?? 0;
+      const isDay = data?.current?.is_day ?? (new Date().getHours() >= 6 && new Date().getHours() < 20 ? 1 : 0);
+      const hour = new Date().getHours();
+      const period = getPeriodOfDay(hour, isDay);
+
+      weatherTempEl.textContent = temp + '°';
+      weatherIconEl.className = 'hero-footer-weather-icon period-' + period;
+      weatherIconEl.innerHTML = `<img src="${getWeatherIcon(code, isDay)}" alt="" aria-hidden="true" class="weather-icon-img" />`;
+    } catch {
+      weatherTempEl.textContent = '—°';
+      const hour = new Date().getHours();
+      const isNight = hour >= 20 || hour < 6;
+      weatherIconEl.className = 'hero-footer-weather-icon period-' + (isNight ? 'night' : hour < 12 ? 'morning' : hour < 18 ? 'day' : 'evening');
+      weatherIconEl.innerHTML = `<img src="${getWeatherIcon(0, isNight ? 0 : 1)}" alt="" aria-hidden="true" class="weather-icon-img" />`;
+    }
+  }
+
+  fetchWeather();
+</script>

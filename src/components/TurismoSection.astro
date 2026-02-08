@@ -1,0 +1,167 @@
+---
+/**
+ * Sección Turismo — Vista estática con transición por scroll
+ * Al llegar a turismo, la cámara se queda fija. Al hacer scroll, transición
+ * de Turismo → Naturaleza y patrimonio. Otro scroll pasa a Gobierno.
+ */
+---
+
+<section class="turismo-section" id="turismo" aria-label="Turismo Chinacota">
+  <!-- Zona de scroll que consume 450vh: mantiene el sticky activo y controla la transición -->
+  <div class="turismo-scroll-zone" data-scroll-zone>
+    <div class="turismo-sticky">
+      <!-- Slide 1: Turismo (sección principal) -->
+      <div class="turismo-slide turismo-slide--1" data-slide="1">
+        <div class="turismo-slide-inner turismo-slide-inner--image-right">
+          <div class="turismo-content">
+            <h2 id="turismo-title" class="turismo-panel-title">Turismo</h2>
+            <p class="turismo-panel-text">
+              El turismo en Chinácota es uno de los principales motores económicos del municipio. Su clima agradable durante todo el año, junto con su cercanía a Cúcuta, lo convierten en un destino ideal para visitantes regionales y nacionales.
+            </p>
+            <p class="turismo-panel-text">
+              El municipio ofrece una combinación de turismo ecológico, cultural y recreativo, con espacios naturales, parques temáticos, senderos, murales artísticos y arquitectura colonial. Chinácota es un destino perfecto para familias, parejas y amantes de la naturaleza.
+            </p>
+          </div>
+          <div class="turismo-media">
+            <img src="/images/chinacota2.jpg" alt="Turismo Chinácota - paisaje y naturaleza" class="turismo-img" width="600" height="400" loading="lazy" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: Naturaleza y Ecoturismo -->
+      <div class="turismo-slide turismo-slide--2" data-slide="2">
+        <div class="turismo-slide-inner turismo-slide-inner--image-left">
+          <div class="turismo-media">
+            <img src="/images/chinacota2.jpg" alt="Naturaleza y ecoturismo Chinácota" class="turismo-img" width="600" height="400" loading="lazy" />
+          </div>
+          <div class="turismo-content">
+            <h2 class="turismo-panel-title">Naturaleza y Ecoturismo</h2>
+            <p class="turismo-panel-text">
+              Chinácota cuenta con una riqueza natural significativa gracias a su ubicación geográfica y su entorno montañoso. Entre las principales actividades se destacan: senderismo ecológico y caminatas rurales, avistamiento de flora y fauna, y espacios naturales ideales para el descanso y la recreación.
+            </p>
+            <p class="turismo-panel-text">
+              Las veredas y zonas rurales del municipio ofrecen paisajes verdes, aire puro y experiencias de turismo sostenible, promoviendo el cuidado del medio ambiente y el respeto por la naturaleza.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: Atractivos Turísticos y Recreativos -->
+      <div class="turismo-slide turismo-slide--3" data-slide="3">
+        <div class="turismo-slide-inner turismo-slide-inner--image-right">
+          <div class="turismo-content">
+            <h2 class="turismo-panel-title">Atractivos Turísticos y Recreativos</h2>
+            <p class="turismo-panel-text">
+              Entre los principales atractivos de Chinácota se encuentran: parques recreativos y temáticos ideales para turismo familiar; murales urbanos que convierten al municipio en una galería de arte al aire libre; arquitectura tradicional con casas coloniales y calles que conservan la identidad histórica; y zonas gastronómicas y comerciales que complementan la experiencia del visitante.
+            </p>
+            <p class="turismo-panel-text">
+              Estos espacios fortalecen la oferta turística y cultural del municipio, atrayendo cada año a más visitantes.
+            </p>
+          </div>
+          <div class="turismo-media">
+            <img src="/images/chinacota.jpg" alt="Atractivos turísticos Chinácota" class="turismo-img" width="600" height="400" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel cierre: ChinacotaTravel.com -->
+  <div class="turismo-panel turismo-panel--outro" data-panel="outro">
+    <div class="turismo-panel-inner turismo-panel-inner--center">
+      <div class="turismo-content turismo-content--single">
+        <h2 class="turismo-panel-title"><span class="turismo-proximamente" id="turismo-proximamente">Próximamente</span></h2>
+        <button type="button" class="btn btn-outline turismo-cta" id="turismo-cta-btn">ChinacotaTravel.com</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function initTurismoScrollTransition() {
+    const zone = document.querySelector('[data-scroll-zone]');
+    const slide1 = document.querySelector('.turismo-slide[data-slide="1"]');
+    const slide2 = document.querySelector('.turismo-slide[data-slide="2"]');
+    const slide3 = document.querySelector('.turismo-slide[data-slide="3"]');
+    const sticky = document.querySelector('.turismo-sticky');
+    const panelOutro = document.querySelector('.turismo-panel--outro');
+    if (!zone || !slide1 || !slide2 || !slide3 || !sticky) return;
+
+    let lastActiveSlide = 0; /* 0 = inicial: Turismo también recibe pop al aparecer */
+
+    function updateSlides() {
+      const rect = zone.getBoundingClientRect();
+      const zoneHeight = zone.offsetHeight;
+      const viewportHeight = window.innerHeight;
+
+      const scrolled = -rect.top;
+      const maxScroll = Math.max(1, zoneHeight - viewportHeight);
+      const progress = Math.max(0, Math.min(1, scrolled / maxScroll));
+
+      /* Transición automática y discreta: al cruzar umbral, el siguiente slide aparece
+         a opacidad completa con efecto pop. Sin estados intermedios de baja opacidad. */
+      const THRESHOLD_12 = 0.33;
+      const THRESHOLD_23 = 0.66;
+
+      let activeSlide = 1;
+      if (progress < THRESHOLD_12) activeSlide = 1;
+      else if (progress < THRESHOLD_23) activeSlide = 2;
+      else activeSlide = 3;
+
+      const slides = [slide1, slide2, slide3];
+      slides.forEach((el, i) => {
+        const isActive = i + 1 === activeSlide;
+        el.style.setProperty('--slide-opacity', isActive ? '1' : '0');
+        el.style.setProperty('--slide-scale', isActive ? '1' : '0.94');
+        el.style.setProperty('--slide-blur', '0');
+        el.classList.toggle('is-active', isActive);
+        el.classList.toggle('in-front', isActive);
+      });
+
+      /* Efecto pop al cambiar de slide: solo cuando entra un slide nuevo */
+      if (activeSlide !== lastActiveSlide) {
+        const inner = slides[activeSlide - 1].querySelector('.turismo-slide-inner');
+        if (inner) {
+          inner.classList.remove('pop-in');
+          inner.offsetHeight; // reflow
+          inner.classList.add('pop-in');
+          inner.addEventListener('animationend', () => inner.classList.remove('pop-in'), { once: true });
+        }
+        lastActiveSlide = activeSlide;
+      }
+    }
+
+    function updateOutro() {
+      if (panelOutro) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => e.target.classList.toggle('is-visible', e.isIntersecting));
+          },
+          { threshold: 0.25 }
+        );
+        io.observe(panelOutro);
+      }
+    }
+
+    const proximamente = document.getElementById('turismo-proximamente');
+    const ctaBtn = document.getElementById('turismo-cta-btn');
+    if (ctaBtn && proximamente) {
+      ctaBtn.addEventListener('click', () => {
+        proximamente.classList.remove('turismo-proximamente--shake');
+        ctaBtn.classList.remove('turismo-cta--active');
+        proximamente.offsetHeight;
+        proximamente.classList.add('turismo-proximamente--shake');
+        ctaBtn.classList.add('turismo-cta--active');
+        proximamente.addEventListener('animationend', () => {
+          proximamente.classList.remove('turismo-proximamente--shake');
+          ctaBtn.classList.remove('turismo-cta--active');
+        }, { once: true });
+      });
+    }
+
+    window.addEventListener('scroll', updateSlides, { passive: true });
+    window.addEventListener('resize', updateSlides);
+    updateSlides();
+    updateOutro();
+  })();
+</script>
